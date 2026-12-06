@@ -1,11 +1,12 @@
 ﻿using System.Collections.Generic;
+using FitnessApp.Core.Interfaces;
 
-namespace FitnessApp.Logic.Interfaces
+namespace FitnessApp.DataAccessLayer.Interfaces
 {
     /// <summary>
     /// Определяет основные операции CRUD для сущностей.
     /// </summary>
-    public interface IRepository<T> where T : IDomainObject
+    public interface IRepository<T> where T : class, IDomainObject
     {
         /// <summary>
         /// Добавляет новую сущность.
@@ -23,9 +24,9 @@ namespace FitnessApp.Logic.Interfaces
         IEnumerable<T> ReadAll();
 
         /// <summary>
-        /// Возвращает сущность по идентификатору.
+        /// Возвращает сущность по идентификатору или null.
         /// </summary>
-        T ReadById(int id);
+        T? ReadById(int id);
 
         /// <summary>
         /// Обновляет существующую сущность.

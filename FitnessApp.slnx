@@ -1,5 +1,6 @@
 <Solution>
   <Project Path="FitnessApp.Console/FitnessApp.Console.csproj" />
+  <Project Path="FitnessApp.Core/FitnessApp.Core.csproj" Id="a2341e2b-860e-4bd4-b790-9bd3f1cfa2da" />
   <Project Path="FitnessApp.DataAccessLayer/FitnessApp.DataAccessLayer.csproj" />
   <Project Path="FitnessApp.Logic/FitnessApp.Logic.csproj" />
   <Project Path="FitnessApp.WinForms/FitnessApp.WinForms.csproj" />

@@ -1,8 +1,9 @@
 ﻿using System;
 using System.Collections.Generic;
-using FitnessApp.Logic.Interfaces;
+using FitnessApp.Core.Interfaces;
 
-namespace FitnessApp.Logic.Models
+
+namespace FitnessApp.Core.Models
 {
     /// <summary>
     /// Представляет тренировку пользователя.

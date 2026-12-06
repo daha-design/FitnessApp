@@ -1,7 +1,7 @@
-﻿using FitnessApp.Logic.Models;
+﻿using FitnessApp.Core.Models;
+using FitnessApp.Logic;
 using FitnessApp.Logic.Services;
-using FitnessApp.WinForms;
-using Ninject; // <--- ДОБАВЛЕНО для работы IoC-контейнера
+using Ninject;
 using System;
 using System.Linq;
 
@@ -12,9 +12,8 @@ namespace FitnessApp.ConsoleApp
     /// </summary>
     internal class Program
     {
-        // ИЗМЕНЕНО: Теперь мы не создаем репозиторий напрямую.
-        // Сервис будет получен из контейнера Ninject в методе Main.
         private static TrainingService _service;
+        private static TrainingStatisticsService _statistics;
 
         /// <summary>
         /// Точка входа в программу.
@@ -24,8 +23,9 @@ namespace FitnessApp.ConsoleApp
             // 1. Создаем ядро Ninject с нашим модулем конфигурации
             IKernel ninjectKernel = new StandardKernel(new SimpleConfigModule());
 
-            // 2. Достаем готовый сервис из контейнера
+            // 2. Достаем готовые сервисы из контейнера
             _service = ninjectKernel.Get<TrainingService>();
+            _statistics = ninjectKernel.Get<TrainingStatisticsService>();
 
             while (true)
             {
@@ -70,14 +70,13 @@ namespace FitnessApp.ConsoleApp
 
         private static void AddTraining()
         {
-            int id = ReadInt("ID: ");
             string name = ReadString("Название: ");
             int duration = ReadInt("Продолжительность (мин): ");
 
-            Training training = new Training(id, name, DateTime.Now, duration);
+            Training training = new Training(0, name, DateTime.Now, duration);
             _service.AddTraining(training);
 
-            Console.WriteLine("Тренировка добавлена!");
+            Console.WriteLine($"Тренировка добавлена! Присвоен ID: {training.ID}");
         }
 
         private static void ShowTrainings()
@@ -154,14 +153,14 @@ namespace FitnessApp.ConsoleApp
         {
             Console.WriteLine(
                 "Общая продолжительность: " +
-                _service.GetTotalDuration() + " минут");
+                _statistics.GetTotalDuration() + " минут");
         }
 
         private static void ShowTotalSets()
         {
             Console.WriteLine(
                 "Общее количество подходов: " +
-                _service.GetTotalSets());
+                _statistics.GetTotalSets());
         }
 
         // ---------- Вспомогательные методы ввода ----------

@@ -1,17 +1,27 @@
 using System;
 using System.Drawing;
 using System.Windows.Forms;
-using Ninject; // <--- ДОБАВЛЕНО для работы IoC-контейнера
-using FitnessApp.Logic.Models;
+using Ninject;
+using FitnessApp.Core.Models;
 using FitnessApp.Logic.Services;
+using FitnessApp.Logic;
 
 namespace FitnessApp.WinForms
 {
+    /// <summary>
+    /// Главное окно приложения для управления тренировками.
+    /// </summary>
     public partial class Form1 : Form
     {
-        // ИЗМЕНЕНО: Теперь мы не создаем репозиторий напрямую. 
-        // Мы объявляем сервис, а Ninject сам его соберет.
+        /// <summary>
+        /// Сервис бизнес-логики, полученный через IoC-контейнер.
+        /// </summary>
         private readonly TrainingService service;
+
+        /// <summary>
+        /// Сервис статистики, полученный через IoC-контейнер.
+        /// </summary>
+        private readonly TrainingStatisticsService statistics;
 
         private TextBox txtId = new TextBox();
         private TextBox txtName = new TextBox();
@@ -23,14 +33,17 @@ namespace FitnessApp.WinForms
 
         private ListBox lstTrainings = new ListBox();
 
+        /// <summary>
+        /// Инициализирует новый экземпляр главного окна.
+        /// </summary>
         public Form1()
         {
-            // 1. Создаем ядро Ninject с нашим модулем конфигурации
-            // (Убедитесь, что вы создали файл SimpleConfigModule.cs в проекте WinForms)
+            // 1. Создаем ядро Ninject с модулем из проекта Logic
             IKernel ninjectKernel = new StandardKernel(new SimpleConfigModule());
 
-            // 2. Достаем готовый сервис из контейнера
+            // 2. Достаем готовые сервисы из контейнера
             service = ninjectKernel.Get<TrainingService>();
+            statistics = ninjectKernel.Get<TrainingStatisticsService>();
 
             Text = "Fitness App";
             Size = new Size(600, 650);
@@ -41,6 +54,9 @@ namespace FitnessApp.WinForms
             CreateInterface();
         }
 
+        /// <summary>
+        /// Создает и размещает все элементы управления на форме.
+        /// </summary>
         private void CreateInterface()
         {
             int y = 20;
@@ -92,6 +108,9 @@ namespace FitnessApp.WinForms
             Controls.Add(lstTrainings);
         }
 
+        /// <summary>
+        /// Создает текстовую подпись (Label) на форме.
+        /// </summary>
         private void AddLabel(string text, int x, int y)
         {
             Label label = new Label();
@@ -101,6 +120,9 @@ namespace FitnessApp.WinForms
             Controls.Add(label);
         }
 
+        /// <summary>
+        /// Создает текстовое поле (TextBox) на форме.
+        /// </summary>
         private TextBox AddTextBox(int x, int y)
         {
             TextBox box = new TextBox();
@@ -110,6 +132,9 @@ namespace FitnessApp.WinForms
             return box;
         }
 
+        /// <summary>
+        /// Создает кнопку и привязывает к ней обработчик нажатия.
+        /// </summary>
         private void AddButton(string text, int x, int y, Action action)
         {
             Button button = new Button();
@@ -122,23 +147,30 @@ namespace FitnessApp.WinForms
             Controls.Add(button);
         }
 
+        /// <summary>
+        /// Добавляет новую тренировку на основе введенных данных.
+        /// ID назначается базой данных автоматически.
+        /// </summary>
         private void AddTraining()
         {
-            if (!int.TryParse(txtId.Text, out int id) ||
-                !int.TryParse(txtDuration.Text, out int duration) ||
+            if (!int.TryParse(txtDuration.Text, out int duration) ||
                 string.IsNullOrWhiteSpace(txtName.Text))
             {
                 MessageBox.Show("Проверьте введённые данные!");
                 return;
             }
 
-            Training training = new Training(id, txtName.Text, DateTime.Now, duration);
+            Training training = new Training(0, txtName.Text, DateTime.Now, duration);
             service.AddTraining(training);
 
-            MessageBox.Show("Тренировка добавлена!");
+            txtId.Text = training.ID.ToString();
+            MessageBox.Show($"Тренировка добавлена! ID: {training.ID}");
             ShowTrainings();
         }
 
+        /// <summary>
+        /// Изменяет данные существующей тренировки.
+        /// </summary>
         private void UpdateTraining()
         {
             if (!int.TryParse(txtId.Text, out int id) ||
@@ -162,6 +194,9 @@ namespace FitnessApp.WinForms
             }
         }
 
+        /// <summary>
+        /// Удаляет тренировку по введенному ID.
+        /// </summary>
         private void DeleteTraining()
         {
             if (!int.TryParse(txtId.Text, out int id))
@@ -183,6 +218,9 @@ namespace FitnessApp.WinForms
             }
         }
 
+        /// <summary>
+        /// Добавляет новое упражнение к указанной тренировке.
+        /// </summary>
         private void AddExercise()
         {
             if (!int.TryParse(txtId.Text, out int id) ||
@@ -213,6 +251,9 @@ namespace FitnessApp.WinForms
             }
         }
 
+        /// <summary>
+        /// Отображает список всех тренировок и их упражнений в ListBox.
+        /// </summary>
         private void ShowTrainings()
         {
             lstTrainings.Items.Clear();
@@ -228,11 +269,14 @@ namespace FitnessApp.WinForms
             }
         }
 
+        /// <summary>
+        /// Показывает окно с общей статистикой по тренировкам.
+        /// </summary>
         private void ShowStatistics()
         {
             MessageBox.Show(
-                "Общая продолжительность: " + service.GetTotalDuration() + " минут\n" +
-                "Общее количество подходов: " + service.GetTotalSets(),
+                "Общая продолжительность: " + statistics.GetTotalDuration() + " минут\n" +
+                "Общее количество подходов: " + statistics.GetTotalSets(),
                 "Статистика");
         }
     }

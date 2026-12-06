@@ -1,77 +1,111 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using FitnessApp.Logic.Interfaces;
-using FitnessApp.Logic.Models;
+using FitnessApp.Core.Models;
+using FitnessApp.DataAccessLayer.Interfaces;
 
 namespace FitnessApp.Logic.Services
 {
+    /// <summary>
+    /// Сервис бизнес-логики для управления тренировками и упражнениями.
+    /// </summary>
     public class TrainingService
     {
         private readonly IRepository<Training> _repository;
+        private readonly IRepository<Exercise> _exerciseRepository;
 
-        public TrainingService(IRepository<Training> repository)
+        /// <summary>
+        /// Инициализирует сервис. Репозитории внедряются через конструктор.
+        /// </summary>
+        public TrainingService(IRepository<Training> repository, IRepository<Exercise> exerciseRepository)
         {
             _repository = repository;
+            _exerciseRepository = exerciseRepository;
         }
 
+        /// <summary>
+        /// Добавляет тренировку. ID назначает база данных.
+        /// </summary>
         public void AddTraining(Training training)
         {
+            training.ID = 0;
             _repository.Add(training);
         }
 
-        // ИСПРАВЛЕНО: теперь возвращает bool
+        /// <summary>
+        /// Обновляет тренировку.
+        /// </summary>
         public bool UpdateTraining(int id, string name, DateTime date, int duration)
         {
             var training = _repository.ReadById(id);
-            if (training != null)
+            if (training == null)
             {
-                training.Name = name;
-                training.Date = date;
-                training.Duration = duration;
-                _repository.Update(training);
-                return true; // Успешно обновлено
+                return false;
             }
-            return false; // Тренировка не найдена
-        }
 
-        // ИСПРАВЛЕНО: теперь возвращает bool
-        public bool DeleteTraining(int id)
-        {
-            var training = _repository.ReadById(id);
-            if (training != null)
-            {
-                _repository.Delete(training);
-                return true; // Успешно удалено
-            }
-            return false; // Тренировка не найдена
-        }
-
-        public IEnumerable<Training> GetAllTrainings()
-        {
-            return _repository.ReadAll();
-        }
-
-        public bool AddExercise(int trainingId, Exercise exercise)
-        {
-            var training = _repository.ReadById(trainingId);
-            if (training == null) return false;
-
-            // Внимание: если Exercises игнорируется в БД, они добавятся только в память.
-            training.Exercises.Add(exercise);
-
-            _repository.Update(training); // Пытаемся обновить
+            training.Name = name;
+            training.Date = date;
+            training.Duration = duration;
+            _repository.Update(training);
             return true;
         }
 
-        public int GetTotalDuration()
+        /// <summary>
+        /// Удаляет тренировку и её упражнения.
+        /// </summary>
+        public bool DeleteTraining(int id)
         {
-            return _repository.ReadAll().Sum(t => t.Duration);
+            var training = _repository.ReadById(id);
+            if (training == null)
+            {
+                return false;
+            }
+
+            foreach (Exercise exercise in GetExercises(id))
+            {
+                _exerciseRepository.Delete(exercise);
+            }
+
+            _repository.Delete(training);
+            return true;
         }
 
-        public int GetTotalSets()
+        /// <summary>
+        /// Возвращает все тренировки вместе с упражнениями.
+        /// </summary>
+        public IEnumerable<Training> GetAllTrainings()
         {
-            return _repository.ReadAll().Sum(t => t.Exercises.Sum(e => e.Sets));
+            List<Training> trainings = _repository.ReadAll().ToList();
+            List<Exercise> exercises = _exerciseRepository.ReadAll().ToList();
+
+            foreach (Training training in trainings)
+            {
+                training.Exercises = exercises.Where(e => e.TrainingID == training.ID).ToList();
+            }
+
+            return trainings;
+        }
+
+        /// <summary>
+        /// Добавляет упражнение к тренировке.
+        /// </summary>
+        public bool AddExercise(int trainingId, Exercise exercise)
+        {
+            var training = _repository.ReadById(trainingId);
+            if (training == null)
+            {
+                return false;
+            }
+
+            exercise.ID = 0;
+            exercise.TrainingID = trainingId;
+            _exerciseRepository.Add(exercise);
+            return true;
+        }
+
+        private List<Exercise> GetExercises(int trainingId)
+        {
+            return _exerciseRepository.ReadAll().Where(e => e.TrainingID == trainingId).ToList();
         }
     }
 }

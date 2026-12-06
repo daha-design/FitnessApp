@@ -1,4 +1,4 @@
-﻿namespace FitnessApp.Logic.Interfaces
+﻿namespace FitnessApp.Core.Interfaces
 {
     /// <summary>
     /// Определяет общий интерфейс доменной сущности.

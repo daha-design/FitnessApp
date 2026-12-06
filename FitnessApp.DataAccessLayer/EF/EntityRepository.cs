@@ -1,8 +1,7 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Linq;
-using FitnessApp.Logic.Interfaces;
-using FitnessApp.Logic.Models;
+using FitnessApp.Core.Interfaces;
+using FitnessApp.DataAccessLayer.Interfaces;
 using Microsoft.EntityFrameworkCore;
 
 namespace FitnessApp.DataAccessLayer.EF
@@ -10,60 +9,55 @@ namespace FitnessApp.DataAccessLayer.EF
     /// <summary>
     /// Реализует CRUD-операции с помощью Entity Framework.
     /// </summary>
-    public class EntityRepository<T> : IRepository<T>
-        where T : class, IDomainObject
+    public class EntityRepository<T> : IRepository<T> where T : class, IDomainObject
     {
-        private readonly DBContext context;
+        private readonly FitnessDbContext _context;
+        private readonly DbSet<T> _set;
 
-        /// <summary>
-        /// Создаёт репозиторий для работы с Entity Framework.
-        /// </summary>
-        public EntityRepository()
+        public EntityRepository(FitnessDbContext context)
         {
-            context = new DBContext();
+            _context = context;
+            _set = context.Set<T>();
         }
 
-        /// <summary>
-        /// Добавляет новую сущность.
-        /// </summary>
         public void Add(T entity)
         {
-            context.Set<T>().Add(entity);
-            context.SaveChanges();
+            _set.Add(entity);
+            _context.SaveChanges();
         }
 
-        /// <summary>
-        /// Удаляет сущность.
-        /// </summary>
         public void Delete(T entity)
         {
-            context.Set<T>().Remove(entity);
-            context.SaveChanges();
+            T? existing = _set.Find(entity.ID);
+            if (existing == null)
+            {
+                return;
+            }
+
+            _set.Remove(existing);
+            _context.SaveChanges();
         }
 
-        /// <summary>
-        /// Возвращает все сущности.
-        /// </summary>
         public IEnumerable<T> ReadAll()
         {
-            return context.Set<T>().ToList();
+            return _set.AsNoTracking().ToList();
         }
 
-        /// <summary>
-        /// Возвращает сущность по идентификатору.
-        /// </summary>
-        public T ReadById(int id)
+        public T? ReadById(int id)
         {
-            return context.Set<T>().FirstOrDefault(e => e.ID == id);
+            return _set.AsNoTracking().FirstOrDefault(e => e.ID == id);
         }
 
-        /// <summary>
-        /// Обновляет существующую сущность.
-        /// </summary>
         public void Update(T entity)
         {
-            context.Set<T>().Update(entity);
-            context.SaveChanges();
+            T? tracked = _set.Local.FirstOrDefault(e => e.ID == entity.ID);
+            if (tracked != null)
+            {
+                _context.Entry(tracked).State = EntityState.Detached;
+            }
+
+            _set.Update(entity);
+            _context.SaveChanges();
         }
     }
 }
