@@ -6,7 +6,6 @@ namespace FitnessApp.Shared.Views
 {
     /// <summary>
     /// Интерфейс представления (IView).
-    /// View генерирует события, Presenter вызывает методы отрисовки.
     /// </summary>
     public interface ITrainingView
     {

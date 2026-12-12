@@ -3,7 +3,9 @@
   <Project Path="FitnessApp.Core/FitnessApp.Core.csproj" Id="a2341e2b-860e-4bd4-b790-9bd3f1cfa2da" />
   <Project Path="FitnessApp.DataAccessLayer/FitnessApp.DataAccessLayer.csproj" />
   <Project Path="FitnessApp.Logic/FitnessApp.Logic.csproj" />
-  <Project Path="FitnessApp.Presenter/FitnessApp.Presenter.csproj" Id="a0208945-a827-4e43-a8ab-0e65a636ad2a" />
-  <Project Path="FitnessApp.Shared/FitnessApp.Shared.csproj" Id="19c54893-a429-4bf6-898c-d10972be200b" />
+  <Project Path="FitnessApp.Presenter/FitnessApp.Presenter.csproj" Id="2f3b8e09-50bf-425e-8fb0-e7b227c227e6" />
+  <Project Path="FitnessApp.Shared/FitnessApp.Shared.csproj" Id="4c73d83c-f756-479b-83d1-078d82f09ed1" />
+  <Project Path="FitnessApp.ViewModels/FitnessApp.ViewModels.csproj" Id="72a10093-7d53-4c4b-a745-4629f3a367b2" />
   <Project Path="FitnessApp.WinForms/FitnessApp.WinForms.csproj" />
+  <Project Path="FitnessApp.Wpf/FitnessApp.Wpf.csproj" Id="584403cb-1707-4272-a332-dc1426971279" />
 </Solution>

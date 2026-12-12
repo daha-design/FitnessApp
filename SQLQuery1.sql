@@ -1,0 +1,9 @@
+﻿CREATE TABLE Exercises (
+    ID INT PRIMARY KEY IDENTITY(1,1),
+    Name NVARCHAR(MAX) NOT NULL,
+    Sets INT NOT NULL,
+    Repetitions INT NOT NULL,
+    Weight FLOAT NOT NULL,
+    TrainingID INT NOT NULL,
+    FOREIGN KEY (TrainingID) REFERENCES Trainings(ID) ON DELETE CASCADE
+);
