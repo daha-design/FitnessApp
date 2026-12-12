@@ -1,37 +1,29 @@
 ﻿using System.Linq;
-using FitnessApp.Core.Models;
 using FitnessApp.DataAccessLayer.Interfaces;
+using FitnessApp.Logic.Interfaces;
 
 namespace FitnessApp.Logic.Services
 {
     /// <summary>
-    /// Сервис статистики (вынесен отдельно по принципу S из SOLID).
+    /// Бизнес-функции: статистика по тренировкам.
     /// </summary>
-    public class TrainingStatisticsService
+    public class TrainingStatisticsService : IStatisticsService
     {
-        private readonly IRepository<Training> _repository;
-        private readonly IRepository<Exercise> _exerciseRepository;
+        private readonly IUnitOfWork _unitOfWork;
 
-        public TrainingStatisticsService(IRepository<Training> repository, IRepository<Exercise> exerciseRepository)
+        public TrainingStatisticsService(IUnitOfWork unitOfWork)
         {
-            _repository = repository;
-            _exerciseRepository = exerciseRepository;
+            _unitOfWork = unitOfWork;
         }
 
-        /// <summary>
-        /// Общая продолжительность всех тренировок в минутах.
-        /// </summary>
         public int GetTotalDuration()
         {
-            return _repository.ReadAll().Sum(t => t.Duration);
+            return _unitOfWork.Trainings.ReadAll().Sum(t => t.Duration);
         }
 
-        /// <summary>
-        /// Общее количество подходов во всех упражнениях.
-        /// </summary>
         public int GetTotalSets()
         {
-            return _exerciseRepository.ReadAll().Sum(e => e.Sets);
+            return _unitOfWork.Exercises.ReadAll().Sum(e => e.Sets);
         }
     }
 }

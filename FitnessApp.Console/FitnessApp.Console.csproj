@@ -8,12 +8,8 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Ninject" Version="3.3.6" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <ProjectReference Include="..\FitnessApp.Core\FitnessApp.Core.csproj" />
-    <ProjectReference Include="..\FitnessApp.Logic\FitnessApp.Logic.csproj" />
+    <ProjectReference Include="..\FitnessApp.Presenter\FitnessApp.Presenter.csproj" />
+    <ProjectReference Include="..\FitnessApp.Shared\FitnessApp.Shared.csproj" />
   </ItemGroup>
 
 </Project>

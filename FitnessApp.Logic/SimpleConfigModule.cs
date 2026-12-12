@@ -1,14 +1,16 @@
 ﻿using FitnessApp.Core.Models;
+using FitnessApp.DataAccessLayer;
 using FitnessApp.DataAccessLayer.DapperRepo;
 using FitnessApp.DataAccessLayer.EF;
 using FitnessApp.DataAccessLayer.Interfaces;
+using FitnessApp.Logic.Interfaces;
 using FitnessApp.Logic.Services;
 using Ninject.Modules;
 
 namespace FitnessApp.Logic
 {
     /// <summary>
-    /// Регистрация зависимостей. Репозитории живут как Singleton.
+    /// Регистрация зависимостей в контейнере Ninject.
     /// </summary>
     public class SimpleConfigModule : NinjectModule
     {
@@ -22,6 +24,7 @@ namespace FitnessApp.Logic
 
         public override void Load()
         {
+            // Репозитории
             if (UseDapper)
             {
                 Bind<IRepository<Training>>().To<DapperRepository<Training>>()
@@ -42,8 +45,15 @@ namespace FitnessApp.Logic
                 Bind<IRepository<Exercise>>().To<EntityRepository<Exercise>>().InSingletonScope();
             }
 
-            Bind<TrainingService>().ToSelf().InSingletonScope();
-            Bind<TrainingStatisticsService>().ToSelf().InSingletonScope();
+            // Unit of Work
+            Bind<IUnitOfWork>().To<UnitOfWork>().InSingletonScope();
+
+            // Сервисы
+            Bind<ITrainingService>().To<TrainingService>().InSingletonScope();
+            Bind<IStatisticsService>().To<TrainingStatisticsService>().InSingletonScope();
+
+            // Суперсервис
+            Bind<IFitnessFacade>().To<FitnessFacade>().InSingletonScope();
         }
     }
 }

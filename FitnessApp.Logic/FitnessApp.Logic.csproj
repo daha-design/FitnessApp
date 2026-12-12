@@ -13,6 +13,7 @@
   <ItemGroup>
     <ProjectReference Include="..\FitnessApp.Core\FitnessApp.Core.csproj" />
     <ProjectReference Include="..\FitnessApp.DataAccessLayer\FitnessApp.DataAccessLayer.csproj" />
+    <ProjectReference Include="..\FitnessApp.Shared\FitnessApp.Shared.csproj" />
   </ItemGroup>
 
 </Project>

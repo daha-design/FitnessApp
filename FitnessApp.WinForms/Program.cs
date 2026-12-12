@@ -1,21 +1,20 @@
 using System;
 using System.Windows.Forms;
+using FitnessApp.Presenter;
 
 namespace FitnessApp.WinForms
 {
-    /// <summary>
-    /// Основной класс запуска Windows Forms приложения.
-    /// </summary>
     internal static class Program
     {
-        /// <summary>
-        /// Точка входа в приложение.
-        /// </summary>
         [STAThread]
         static void Main()
         {
             ApplicationConfiguration.Initialize();
-            Application.Run(new Form1());
+
+            Form1 form = new Form1();
+            TrainingPresenter presenter = AppBootstrapper.CreatePresenter(form);
+
+            Application.Run(form);
         }
     }
 }
